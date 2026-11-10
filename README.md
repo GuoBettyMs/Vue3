@@ -75,7 +75,11 @@ export default router
     - 不要直接用 Live Server 打开 HTML 文件。Vite 自带了更强大的开发服务器，它能自动处理模块导入和打包。
     1.停止 Live Server：如果右下角显示 "Port 5500 in use" 或类似提示，先关掉 Live Server。
     2.在 VS Code 终端执行：
-        npm run dev
+        npm run dev          # 开发：App.vue + router/index.js + style.css
+        npm run dev:ble      # 开发：BleApp.vue + router/bleIndex.js + index.css
+        npm run kill-ports    # 一键清理占用的端口
+        npm run build        # 构建：输出到 dist/
+        npm run build:ble    # 构建：同样输出到 dist/，但内容是蓝牙版
 
         终端会显示一个地址，通常是 http://localhost:5173/。按住 Ctrl 点击这个链接，或者在浏览器中输入这个地址。
 

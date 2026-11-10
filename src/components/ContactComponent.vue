@@ -34,3 +34,6 @@ function updateMsg() {
 
 
 </script>
+
+<style scoped>
+</style>
