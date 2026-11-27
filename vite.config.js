@@ -5,11 +5,12 @@ import { resolve } from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
+const BASE_PATH = '/my_vue3_app/'     // 基础路径配置
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')    //第三个参数 '' 表示不限制前缀，这样 VITE_APP_MODE 和普通变量都能读到
   const isBle = env.VITE_APP_MODE === 'ble'
-  const BASE_PATH = '/my_vue3_app/'     // 基础路径配置
+
   const styleRelPath = isBle ? 'src/index.css' : 'src/style.css'
   const styleAbsPath = resolve(process.cwd(), styleRelPath)
 
@@ -35,7 +36,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
-      sourcemap: true,
+      sourcemap: true,    // 关闭生产环境 sourcemap:false
     },
     server: {
       host: true,

@@ -9,8 +9,8 @@
         <div class="language-icon"></div>
         <span v-show="!langActive" class="language-span">{{currentLang.indexOf('zh') !== -1 ? 'CN' : 'EN'}}</span>
         <ul v-show="langActive">
-          <li @click="handleLanguage('zh')" :class="{'lang-active':currentLang.indexOf('zh') !== -1}">简体中文</li>
-          <li @click="handleLanguage('en')" :class="{'lang-active':currentLang.indexOf('en') !== -1}">English</li>
+          <li @click="handleLanguage('zh-CN')" :class="{'lang-active': currentLang.indexOf('zh') !== -1}">简体中文</li>
+          <li @click="handleLanguage('en-US')" :class="{'lang-active': currentLang.indexOf('en') !== -1}">English</li>
         </ul>
       </div>
     </header>
@@ -59,6 +59,7 @@ const handleBackClick = () => {
 }
 
 const handleLanguage = (lang) => {
+  console.log('切换语言为: ', lang)
   locale.value = lang
   isMouseInContainer.value = false;
   props.onLanguageEvent(lang);

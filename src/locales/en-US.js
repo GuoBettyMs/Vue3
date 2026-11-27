@@ -212,14 +212,13 @@ export default {
     systemSetting:"SYSTEM SETTINGS",
     delete:"DELETE",
 
-    common: {
-        hello: 'Hello',
-        welcome: 'Welcome to our app',
-        cancel: 'Cancel',
-        confirm: 'Confirm',
-    },
-    home: {
-        title: 'Home',
-        description: 'This is home page',
-    }
+    
+    hello: 'Hello',
+    welcome: 'Welcome to our app',
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+
+    title: 'Home',
+    description: 'This is home page',
+    
 }

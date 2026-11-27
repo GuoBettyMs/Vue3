@@ -22,7 +22,7 @@
 
 @font-face {
     font-family: 'Bahnschrift';
-    src: url('../../assets/fonts/bahnschrift.ttf');
+    src: url('@/assets/fonts/bahnschrift.ttf');
     font-weight: 100 900;
     font-style: normal;
 }
@@ -311,18 +311,18 @@
     width: 40px;
     height: 40px;
     background-color: #999; /* 绿色 */
-    -webkit-mask-image: url('../../assets/image/mp305/wired.svg');
-    mask-image: url('../../assets/image/mp305/wired.svg');
+    -webkit-mask-image: url('./assets/image/mp305/wired.svg');
+    mask-image: url('./assets/image/mp305/wired.svg');
 }
 .scan-content .scan-connectbox:last-child .scan-type{
-    -webkit-mask-image: url('../../assets/image/mp305/wireless.svg');
-    mask-image: url('../../assets/image/mp305/wireless.svg');
+    -webkit-mask-image: url('./assets/image/mp305/wireless.svg');
+    mask-image: url('./assets/image/mp305/wireless.svg');
 }
 .scan-connectbox:hover .scan-type{
     background-color: #FFA600; /* 绿色 */
 }
 .scan-connectbox-add{
-    background-image: url('../../assets/image/mp305/scanAdd.png'); 
+    background-image: url('./assets/image/mp305/scanAdd.png'); 
     background-size: cover; /* 保持比例铺满容器 */
     background-position: center;
     cursor: pointer;
@@ -330,7 +330,7 @@
     height: 40px;
 }
 .scan-connectbox:hover .scan-connectbox-add{
-    background-image: url('../../assets/image/mp305/scanAdd-active.png'); 
+    background-image: url('./assets/image/mp305/scanAdd-active.png'); 
 
 
 }
@@ -2857,7 +2857,7 @@ body,.edit-select-item-con,.program-list,.mark-con,.devicelist-content,.roller-s
     color: #0ff;
     text-align: center;
     font-size: 32px;
-    background-image: url('../assets/image/mp305/checkbox.png');
+    background-image: url('./assets/image/mp305/checkbox.png');
     background-size: 80%;
     background-position: center; /* 可选，确保图片居中 */
     background-repeat: no-repeat;
@@ -4009,8 +4009,8 @@ body,.edit-select-item-con,.program-list,.mark-con,.devicelist-content,.roller-s
     height: 25px;
     /*margin: 0 auto;*/
     background-color: #A5A5A5; 
-    -webkit-mask-image: url("./assets/image/mp305/language.svg");
-    mask-image: url("./assets/image/mp305/language.svg"); 
+    -webkit-mask-image: url("@/assets/image/mp305/language.svg");
+    mask-image: url("@/assets/image/mp305/language.svg"); 
 }
 #DP3005_header .language-con .language-span{
     color: #999;

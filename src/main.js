@@ -1,6 +1,6 @@
 // src/main.js
 import { createApp } from 'vue'
-import i18n from './utils/i18n'
+import  i18n  from '@/utils/i18n' 
 import { checkIpLocation } from './utils/ipLocation.js'
 
 // Vite 在构建时会把 import.meta.env.VITE_APP_MODE 替换成字面量，
@@ -13,31 +13,31 @@ const [{ default: App }, { default: router }] = await Promise.all([
 ])
 
 async function bootstrap() {
-  const ipLocation = await checkIpLocation();   // 改名，避免遮蔽全局 location
-  // PHP IP接口地址
-  const NON_MAINLAND_JUMP_URL = 'https://isdt.co';
-  const MAINLAND_JUMP_URL = 'https://szisd.com';
-  const isMainland = ipLocation.isChina;
-  const fullNonDomain2 = window.location.href.replace(window.location.origin, '');
+  // const ipLocation = await checkIpLocation();   // 改名，避免遮蔽全局 location
+  // // PHP IP接口地址
+  // const NON_MAINLAND_JUMP_URL = 'https://isdt.co';
+  // const MAINLAND_JUMP_URL = 'https://szisd.com';
+  // const isMainland = ipLocation.isChina;
+  // const fullNonDomain2 = window.location.href.replace(window.location.origin, '');
 
-  // console.log("ip location:", ipLocation);
+  // // console.log("ip location:", ipLocation);
 
-  //允许本地端口‘192.168.xx.xx' 在线调试,若不添加,打开 url 时会自动跳转到国内网址端口/国外网址端口
-  const isDevHost =
-    window.location.hostname === 'localhost' ||
-    window.location.hostname === '127.0.0.1' ||
-    /^192\.168\./.test(window.location.hostname) ||
-    /^10\./.test(window.location.hostname);
+  // //允许本地端口‘192.168.xx.xx' 在线调试,若不添加,打开 url 时会自动跳转到国内网址端口/国外网址端口
+  // const isDevHost =
+  //   window.location.hostname === 'localhost' ||
+  //   window.location.hostname === '127.0.0.1' ||
+  //   /^192\.168\./.test(window.location.hostname) ||
+  //   /^10\./.test(window.location.hostname);
 
-  if (!isDevHost) {
-      if (isMainland && window.location.origin !== MAINLAND_JUMP_URL) {
-          window.location.href = MAINLAND_JUMP_URL + fullNonDomain2;
-          return;   
-      } else if (!isMainland && window.location.origin !== NON_MAINLAND_JUMP_URL) {
-          window.location.href = NON_MAINLAND_JUMP_URL + fullNonDomain2;
-          return;
-      }
-  }
+  // if (!isDevHost) {
+  //     if (isMainland && window.location.origin !== MAINLAND_JUMP_URL) {
+  //         window.location.href = MAINLAND_JUMP_URL + fullNonDomain2;
+  //         return;   
+  //     } else if (!isMainland && window.location.origin !== NON_MAINLAND_JUMP_URL) {
+  //         window.location.href = NON_MAINLAND_JUMP_URL + fullNonDomain2;
+  //         return;
+  //     }
+  // }
 
   // 2. 创建应用并使用 router
   const app = createApp(App)

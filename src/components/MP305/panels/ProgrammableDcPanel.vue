@@ -26,19 +26,17 @@
       </div>
     </div>
   </div>
-                  <div class="info-control-program-button" :class="{'info-button-event':connectSets.remoteCon == 0}">
-                    <div class="info-program-button" @click="programPatternSelect('prev')">
-                        <img src = "@/assets/image/mp305/prev@2x.png" style="width:18px"/>
-                    </div>
-                    <div class="info-program-button" @click="programPatternSelect(!programBool ? 'start' : 'stop')">
-
-                        <!-- <img :src="BASE_PATH + 'assets/image/mp305/' + (workState.isStop == 1  ? 'start' : 'stop') + '.svg'" /> -->
-                        <img :src="getImageUrl(workState.isStop == 1  ? 'start' : 'stop','svg')" />
-                    </div>
-                    <div class="info-program-button" @click="programPatternSelect('next')">
-                        <img src = "@/assets/image/mp305/next@2x.png" style="width:18px"/>
-                    </div>
-                </div>
+  <div class="info-control-program-button" :class="{'info-button-event':connectSets.remoteCon == 0}">
+    <div class="info-program-button" @click="programPatternSelect('prev')">
+        <img src = "@/assets/image/mp305/prev@2x.png" style="width:18px"/>
+    </div>
+    <div class="info-program-button" @click="programPatternSelect(!programBool ? 'start' : 'stop')">
+        <img :src="getImageUrl('mp305', workState.isStop == 1  ? 'start' : 'stop','svg')" />
+    </div>
+    <div class="info-program-button" @click="programPatternSelect('next')">
+        <img src = "@/assets/image/mp305/next@2x.png" style="width:18px"/>
+    </div>
+  </div>
 </template>
 
 <script setup>
@@ -49,16 +47,14 @@ import { formatNumber, getImageUrl } from '@/utils/constant.js'
 import { DP3005Resp } from '@/ble/packet/resp/DP3005Resp.js'
 
 const { t } = useI18n({ useScope: 'global' })
-const workState = ref(new DP3005Resp());
+
+const eventTag = ref('')
 const programBool = ref(false)
 const props = defineProps({
   isMobile:       { type: Boolean, default: false },
+  workState:      { type: Object, default: new DP3005Resp() },
   connectSets:    { type: Object,  default: new DPConnectModel() },
-  currentIndex:   { type: Number,  default: 1 },
-  jumpFrequency:  { type: Number,  default: 0 },
-  isStop:         { type: Number,  default: 0 },
   newListItem:    { type: Array,   default: () => [] },   
-  triggerUpdate:  { type: [String, Number, Object, Function], default: null },
 })
 
 const emit = defineEmits(['reset-trigger'])

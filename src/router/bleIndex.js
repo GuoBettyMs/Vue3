@@ -4,12 +4,12 @@
 import { createRouter, createWebHistory } from 'vue-router'
     
 const routes = [
-  // {
-  //   path: '/',
-  //   component: () => import('@/components/MP305/webLinkComponent.vue')
-  // },
   {
     path: '/',
+    component: () => import('@/components/MP305/webLinkComponent.vue')
+  },
+  {
+    path: '/mp305',
     component: () => import('@/components/MP305/mp305Component.vue')
   },
   {

@@ -55,12 +55,12 @@ import CircleComponent from './circleComponent.vue'
 const { t } = useI18n({ useScope: 'global' })
 
 const props = defineProps({
-  bleBool: {
-    type: Boolean,
-    default: false
-  },
+  // bleBool: {
+  //   type: Boolean,
+  //   default: false
+  // },
   updateBool: {
-    type: Number //0,1:是否更新弹窗 2:下载固件 3：下载更新 4:rebind 5:提示发送数据状态
+    type: Number //0-1:普通弹窗状态 2:下载固件 3：下载更新 4:rebind 5:提示发送数据状态
   },
   connectBool: {
     type: Boolean,
@@ -78,12 +78,13 @@ const props = defineProps({
     type: String,
     default: 'prompt'
   },
-  progress: {
+  progress: {   //更新弹窗的进度条
     type: Number,
     default: 0
   }
 })
 
+/* 声明该组件会发出 close 和 confirm 两个事件 */
 const emit = defineEmits(['close', 'confirm'])
 
 watch(() => props.isVisible, (val) => {
@@ -105,21 +106,20 @@ const handleKeydown = (e) => {
   }
 }
 
+/**只有点在遮罩自身（不是子元素冒泡上来）才触发关闭**/
 const handleClose = (e) => {
   // this.connectBool = false; 
   emit('close', false)
 }
-
 const handleConfirm = (e) => {
-  // console.log(this.bleBool);
   
   const browserSupport = verdictBrowser(); // 变量名语义化，避免简写obj
   
   // 合并所有满足"需要触发回调"的条件（逻辑或关系）
   if (
     (!browserSupport.hidBool && !browserSupport.bleBool) || // 浏览器既不支持HID也不支持BLE
-    (!browserSupport.hidBool && !props.bleBool) || // 浏览器不支持HID，且当前未启用BLE
-    (!browserSupport.bleBool && props.bleBool)     // 浏览器不支持BLE，但当前启用了BLE
+    (!browserSupport.hidBool ) || 
+    (!browserSupport.bleBool )    
   ) {
     emit('confirm', props.connectBool)
 
@@ -137,6 +137,32 @@ const handleConfirm = (e) => {
     }
   }
 }
+// const handleConfirm = (e) => {
+  
+//   const browserSupport = verdictBrowser(); // 变量名语义化，避免简写obj
+  
+//   // 合并所有满足"需要触发回调"的条件（逻辑或关系）
+//   if (
+//     (!browserSupport.hidBool && !browserSupport.bleBool) || // 浏览器既不支持HID也不支持BLE
+//     (!browserSupport.hidBool && !props.bleBool) || // 浏览器不支持HID，且当前未启用BLE
+//     (!browserSupport.bleBool && props.bleBool)     // 浏览器不支持BLE，但当前启用了BLE
+//   ) {
+//     emit('confirm', props.connectBool)
+
+//   } else {
+//     // console.log("test",this.connectBool);
+    
+//     if (!props.connectBool) {
+//       emit('close');
+//       emit('confirm', props.connectBool)
+      
+//     } else {
+//       // console.log("updateBool",this.updateBool == 1);
+//       emit('confirm', props.updateBool == 1)
+//       // this.$emit('confirm',this.updateBool)
+//     }
+//   }
+// }
 </script>
 
 

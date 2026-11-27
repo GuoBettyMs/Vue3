@@ -217,15 +217,15 @@ export default {
     systemSetting:"系统设置",
     delete:"删除",
 
-    common: {
-        hello: '你好',
-        welcome: '欢迎使用我们的应用',
-        cancel: '取消',
-        confirm: '确认',
-    },
-    home: {
-        title: '首页',
-        description: '这是首页',
-    },
+    
+    hello: '你好',
+    welcome: '欢迎使用我们的应用',
+    cancel: '取消',
+    confirm: '确认',
+
+
+    title: '首页',
+    description: '这是首页',
+    
     
 }

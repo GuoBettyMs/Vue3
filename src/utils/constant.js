@@ -80,7 +80,7 @@ function getFirstSetBitIndex(value, maxBits) {
 
 function getImageUrl(name, icon, unit, retina = '') {
   // 使用 new URL() 让 vite 正确处理路径
-  return new URL(`./assets/img/${name}/${icon}${retina}.${unit}`, import.meta.url).href
+  return new URL(`../assets/image/${name}/${icon}${retina}.${unit}`, import.meta.url).href
 }
 
 /**
