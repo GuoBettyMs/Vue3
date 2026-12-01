@@ -1,7 +1,7 @@
 //src/utils/i18n.js
 import { createI18n } from 'vue-i18n'
-import zhCN from '../locales/zh-CN'
-import enUS from '../locales/en-US'
+import zhCN from '@/locales/resource/zh-CN.js'
+import enUS from '@/locales/resource/en-US.js'
 
 // 获取浏览器语言或本地存储的语言
 const savedLocale = localStorage.getItem('locale') || 'zh-CN'

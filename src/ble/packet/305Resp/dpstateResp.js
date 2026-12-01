@@ -14,7 +14,7 @@ class DPStateModel  {
     recover = 0
 }
 class DPConnectModel  {
-    remoteCon = 0//远程控制默认为开
+    remoteCon = 0
     setVoltage = 0
     setCurrent = 0
     realChange = 0

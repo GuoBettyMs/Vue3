@@ -1,5 +1,5 @@
 // HIDDeviceManager.js
-import { HardwareInfoResp } from "../ble/packet/resp/hardwareInfoResp.js";
+import { HardwareInfoResp } from "../ble/packet/305Resp/hardwareInfoResp.js";
 export class HIDDeviceManager {
     constructor() {
         this.device = null;

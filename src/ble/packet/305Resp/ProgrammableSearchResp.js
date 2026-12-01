@@ -1,5 +1,5 @@
 import { PackBase } from "../packBase.js";
-import { GlobalFunction } from "@/ble/GlobalFunction.js"
+import { GlobalFunction } from "@/utils/GlobalFunction.js"
 class ProgrammableSearchResp extends PackBase{
     static CMD_WORD = 0xD5;
     index = 0

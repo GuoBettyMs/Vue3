@@ -1,5 +1,5 @@
-import { GlobalFunction } from "@/ble/GlobalFunction.js";
-import { PackBase } from "../packBase.js";
+import { GlobalFunction } from "@/utils/GlobalFunction.js" 
+import { PackBase } from "../packBase.js"
 
 const PD_FDDO_t={
     type:0,

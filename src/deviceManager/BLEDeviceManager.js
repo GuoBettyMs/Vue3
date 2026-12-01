@@ -1,6 +1,6 @@
 import { BootInfoModel } from "../ota/BootInfoModel.js"
 import { HardwareInfoReq } from "../ble/packet/hardwareInfoReq.js"
-import { HardwareInfoResp } from "../ble/packet/resp/hardwareInfoResp.js";
+import { HardwareInfoResp } from "../ble/packet/305Resp/hardwareInfoResp.js"
 class BLEDeviceManager {
     constructor() {
         this.device = null;

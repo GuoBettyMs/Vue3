@@ -1,8 +1,8 @@
-import { HIDDeviceManager } from "../hid/HIDDeviceManager.js"
-import { BLEDeviceManager } from "../hid/BLEDeviceManager.js"
-import { GlobalFunction } from "../ble/GlobalFunction.js" 
+import { HIDDeviceManager } from "../deviceManager/HIDDeviceManager.js"
+import { BLEDeviceManager } from "../deviceManager/BLEDeviceManager.js"
+import { GlobalFunction } from "@/utils/GlobalFunction.js" 
 import { Binding } from "../ble/packet/binding.js"
-import { Cmd } from "../hid/Cmd.js"
+import { Cmd } from "../deviceManager/Cmd.js"
 class Manager {
     bleBool = true //true:ble;false:hid
     isSending = false

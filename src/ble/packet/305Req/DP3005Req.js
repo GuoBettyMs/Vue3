@@ -1,4 +1,4 @@
-import { GlobalFunction } from "../GlobalFunction.js" 
+import { GlobalFunction } from "@/utils/GlobalFunction.js" 
 
 export class DP3005Req{
     bleBool = true
@@ -21,9 +21,9 @@ export class DP3005Req{
     get PDOMain_DATA(){
         return this.bleBool ? [0x12,0xE4] : new Uint8Array(GlobalFunction.processHexArray([0x00, 0xAA, 0x12, 0x01, 0xE4, 0x00]));
     }
-    get PDOMainInfo_DATA(){
-        return new Uint8Array(GlobalFunction.processHexArray([0x00, 0xAA, 0x12, 0x01, 0xE6, 0x00]));
-    }
+    // get PDOMainInfo_DATA(){
+    //     return new Uint8Array(GlobalFunction.processHexArray([0x00, 0xAA, 0x12, 0x01, 0xE6, 0x00]));
+    // }
     get ChargeInfo_DATA(){
         return this.bleBool ? [0x12,0xEC] : new Uint8Array(GlobalFunction.processHexArray([0x00, 0xAA, 0x12, 0x01, 0xEC, 0x00]));
     }
