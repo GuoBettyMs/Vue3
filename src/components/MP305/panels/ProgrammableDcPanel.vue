@@ -42,9 +42,9 @@
 <script setup>
 import { ref, computed, watch, nextTick, defineProps, defineEmits } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { DPConnectModel } from '@/ble/packet/resp/dpstateResp.js'
+import { DPConnectModel } from '@/ble/packet/305Resp/dpstateResp.js'
 import { formatNumber, getImageUrl } from '@/utils/constant.js'
-import { DP3005Resp } from '@/ble/packet/resp/DP3005Resp.js'
+import { DP3005Resp } from '@/ble/packet/305Resp/DP3005Resp.js'
 
 const { t } = useI18n({ useScope: 'global' })
 

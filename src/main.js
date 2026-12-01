@@ -1,6 +1,6 @@
 // src/main.js
 import { createApp } from 'vue'
-import  i18n  from '@/utils/i18n' 
+import  i18n  from '@/locales/i18n'
 import { checkIpLocation } from './utils/ipLocation.js'
 
 // Vite 在构建时会把 import.meta.env.VITE_APP_MODE 替换成字面量，

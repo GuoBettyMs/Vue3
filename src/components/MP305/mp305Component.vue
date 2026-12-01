@@ -10,50 +10,50 @@
             :on-back-event="goBackWebLink" :on-language-event="handleLanguage"></head-component>
 
         <scan-component @on-request="initConnect" v-if="!isConnected"
-            :class="{ 'scan-content-binding': bindBool && bleBool }" :support-obj="supportObj"></scan-component>
+            :class="{ 'scan-content-binding': bleBool }" :support-obj="supportObj"></scan-component>
     </div>
 
     <!-- 设备实际页面 -->
     <div v-if="isConnected && !isMobile" class="bg" >
         <div class="header">
-        <img :src="defaultBg" class="header-logo" alt="logo" @click="goBackWebLink" />
+            <img :src="defaultBg" class="header-logo" alt="logo" @click="goBackWebLink" />
 
-        <!-- role="tablist" / role="tab" 让屏幕阅读器识别这是 tab 控件；
-        aria-selected 告诉阅读器哪个是选中态；
-        aria-label 给按钮组一个名称。 -->
-        <div class="btn-group" role="tablist" aria-label="功能切换">
-            <button
-            v-for="btn in buttons"
-            :key="btn.key"
-            :aria-selected="activeIndex === btn.id"
-            :class="['tab-btn', { active: activeIndex === btn.id }]"
-            :style="{ flexGrow: getFlex(btn.id) }"
-            @click="activeIndex = btn.id"
-            @keydown.left.prevent="moveTab(-1)"
-            @keydown.right.prevent="moveTab(1)"
+            <!-- role="tablist" / role="tab" 让屏幕阅读器识别这是 tab 控件；
+            aria-selected 告诉阅读器哪个是选中态；
+            aria-label 给按钮组一个名称。 -->
+            <div class="btn-group" role="tablist" aria-label="功能切换">
+                <button
+                v-for="btn in buttons"
+                :key="btn.key"
+                :aria-selected="activeIndex === btn.id"
+                :class="['tab-btn', { active: activeIndex === btn.id }]"
+                :style="{ flexGrow: getFlex(btn.id) }"
+                @click="activeIndex = btn.id"
+                @keydown.left.prevent="moveTab(-1)"
+                @keydown.right.prevent="moveTab(1)"
+                >
+                <span class="icon" aria-hidden="true">{{ btn.icon }}</span>
+                <span v-if="activeIndex === btn.id" class="label">{{ $t(getCurrentTabTitle) }}</span>
+                </button>
+            </div>
+
+            <div
+                v-show="!isMobile"
+                class="language-con"
+                :class="{ 'language-con-active': langActive }"
+                @click="langActive = !langActive"
+                @mouseenter="handleMouseEnter"
+                @mouseleave="handleMouseLeave"
             >
-            <span class="icon" aria-hidden="true">{{ btn.icon }}</span>
-            <span v-if="activeIndex === btn.id" class="label">{{ btn.label }}</span>
-            </button>
-        </div>
-
-        <div
-            v-show="!isMobile"
-            class="language-con"
-            :class="{ 'language-con-active': langActive }"
-            @click="langActive = !langActive"
-            @mouseenter="handleMouseEnter"
-            @mouseleave="handleMouseLeave"
-        >
-            <div class="language-icon"></div>
-            <span v-show="!langActive" class="language-span">
-            {{ currentLang.indexOf('zh') !== -1 ? 'CN' : 'EN' }}
-            </span>
-            <ul v-show="langActive">
-                <li @click="handleLanguage('zh-CN')" :class="{'lang-active': currentLang.indexOf('zh') !== -1}">简体中文</li>
-                <li @click="handleLanguage('en-US')" :class="{'lang-active': currentLang.indexOf('en') !== -1}">English</li>
-            </ul>
-        </div>
+                <div class="language-icon"></div>
+                <span v-show="!langActive" class="language-span">
+                {{ currentLang.indexOf('zh') !== -1 ? 'CN' : 'EN' }}
+                </span>
+                <ul v-show="langActive">
+                    <li @click="handleLanguage('zh-CN')" :class="{'lang-active': currentLang.indexOf('zh') !== -1}">简体中文</li>
+                    <li @click="handleLanguage('en-US')" :class="{'lang-active': currentLang.indexOf('en') !== -1}">English</li>
+                </ul>
+            </div>
         </div>
         
         <div class="body">
@@ -74,20 +74,22 @@ import { useRouter } from 'vue-router'
 import { GlobalFunction } from '@/utils/GlobalFunction.js'
 
 /***************** 导入: BLE/HID  *****************/
-import { Manager } from '@/hid/Manager.js'
+import { Manager } from '@/deviceManager/Manager.js'
 import { BleConnection, verdictBrowser } from '@/utils/constant.js'
-import { DPConnectModel, DPStateModel, DPStateResp } from '@/ble/packet/resp/dpstateResp.js'
 import { createOtaContext } from '@/composables/useOtaContext.js'
 
 /***************** 导入: 协议请求/解析 *****************/
-import { HardwareInfoResp } from '@/ble/packet/resp/hardwareInfoResp.js'
-import { DP3005Resp } from '@/ble/packet/resp/DP3005Resp.js'
-import { DP3005Req } from '@/ble/packet/DP3005Req.js'
-import { PDOMainResp, PDOModel } from '@/ble/packet/resp/pdomainResp.js'
-import { ChargeModel, ChargeInfoResp, ChargeResp } from '@/ble/packet/resp/chargeResp.js'
-import { PDOResp } from '@/ble/packet/resp/pdoResp.js'
-import { ProgrammableSearchResp, ProgrammableOutputResp } from '@/ble/packet/resp/ProgrammableSearchResp.js';
-import { ProgramResp, ProgramModel } from '@/ble/packet/resp/pogramResp.js';
+import { UpdateOta } from '@/ota/updateOta.js'
+import { OtaResp } from '@/ota/otaResp.js' 
+import { DPConnectModel, DPStateModel, DPStateResp } from '@/ble/packet/305Resp/dpstateResp.js'
+import { HardwareInfoResp } from '@/ble/packet/305Resp/hardwareInfoResp.js'
+import { DP3005Resp } from '@/ble/packet/305Resp/DP3005Resp.js'
+import { DP3005Req } from '@/ble/packet/305Req/DP3005Req.js'
+import { PDOMainResp, PDOModel } from '@/ble/packet/305Resp/pdomainResp.js'
+import { ChargeModel, ChargeInfoResp, ChargeResp } from '@/ble/packet/305Resp/chargeResp.js'
+import { PDOResp } from '@/ble/packet/305Resp/pdoResp.js'
+import { ProgrammableSearchResp, ProgrammableOutputResp } from '@/ble/packet/305Resp/ProgrammableSearchResp.js';
+import { ProgramResp, ProgramModel } from '@/ble/packet/305Resp/pogramResp.js';
 
 /***************** 导入: UI 渲染 *****************/
 import { DP3005Model } from '@/components/MP305/Model/model.js' 
@@ -96,10 +98,6 @@ import ModalComponent from './customDialog.vue'
 import HeadComponent from '@/components/MP305/headComponent.vue'
 import InfoComponent from '@/components/MP305/panels/InfoComponent.vue'
 import ScanComponent from '@/components/MP305/scanComponent.vue'
-import RegulatedDcPanel from './panels/RegulatedDcPanel.vue'
-import ProgrammableDcPanel from './panels/ProgrammableDcPanel.vue'
-import UsbPdPanel from './panels/UsbPdPanel.vue'
-import ChargerPanel from './panels/ChargerPanel.vue'
 
 
 /***************** 变量: 多语言 *****************/
@@ -115,10 +113,8 @@ const isMobile = ref(false)                                //true 走 window.nat
 let manager = null                                         //通信管理者实例：bleBool=true 时是蓝牙 Manager，false 时是 HID Manager
 const supportObj = ref({hidBool: false,bleBool: false})    //设备能力探测：hidBool 是否支持有线、bleBool 是否支持蓝牙
 const bleBool = ref(false)                                 //通信方式标志：true = 蓝牙无线，false = HID 有线
-
-const isConnected = ref(false)                             //??? "已连接且应关闭扫描页"，实际只有有线连接成功才为 true
-const connectBool = ref(false)                             //"正在连接中"的标志，用来驱动弹窗的"连接中"状态
-const bindBool = ref(false)                                //绑定流程是否进行中（无线连接才走绑定）
+const connectBool = ref(false)                             //是否正在进行scan-component的设备绑定事件 initConnect(),用于判断返回时是否需要断联设备
+const isConnected = ref(false)                             //设备是否已连接, template 通过该值自动显示或隐藏设备页面
 const updateBool = ref(0)                                  //0-1:普通弹窗状态 2:下载固件 3：下载更新 4:rebind 5:提示发送数据状态
 const ota = ref(false)                                     //是否处于 OTA 升级模式（为 true 时不走普通查询、走固件解析）
 let upOta = null
@@ -138,8 +134,8 @@ const codeMap = {
 let packUser = null                                        //当前待发送的包数据,含请求命令码、请求参数或设置参数
 let reqSendBool = false                                    //是否正在发请求，防止重入
 let abortController = null                                 //AbortController，让新请求中断上一次等待
-let responseResolver                                       //等待特定响应的 Promise 的 resolve 句柄 
-let isResponseReceived = false                             //是否已收到特定响应
+let responseResolver                                       //保存 Promise 的 resolve 函数，供外部（收到数据时）调用
+let isResponseReceived = false                             //是否已收到特定响应,外部收到目标响应时就能通过 responseResolver(true) 提前结束等待
 let childPacket = false                                    //针对 hid 模式,是否为分包的后续包
 let totalPacket = []                                       //针对 hid 模式,分包拼接后的完整包
 const currentDeviceInfo = ref({
@@ -160,14 +156,10 @@ const connectSets = ref(new DPConnectModel())               // remote connect se
 let connectNewSets = new DPConnectModel()                   // remote connect setting 新值
 
 
-
-
 /***************** 变量: ui *****************/
 
 const srcInfoList = ref([]);
 let srcNewInfoList = [];
-// const isSending = ref(false);
-const sideModel = ref(-1)                                   //侧边栏模式
 const showModelOmit = ref(false)                            //针对手机端,设置页面底部按钮显示哪种图标
 const selectListBool = ref(true)                            //针对手机端,true代表,当前是设置页面次列表,返回的是设置页面主列表
 const showModal = ref(false)                                //弹窗是否显示
@@ -179,8 +171,6 @@ const buttons = ref([
   { id: 1, key: 'b', label: '功能 B', icon: '📋', component: ScanComponent },
   { id: 2, key: 'c', label: '功能 C', icon: '📋', component: ScanComponent },
 ])
-
-
 const realTime = ref(null)                                  //USB 连接判断
 let isProcessingC8 = false                                  //C8 命令处理中，为 true 时暂停 C2
 let listTimer = 0                                           //列表刷新定时器
@@ -231,7 +221,7 @@ const usbList = ref([])                                      //父行总对象,�
 const pdoObj = ref({
     pdoCurrentIndex: 0,
     pdoTitle: 0,
-    pdoPower: 0,
+    pdoPower: 0
 })                                                           //指定父行,{正在查询的父行索引, 父行名称, 子行总数}
 
 /* charge setting  */
@@ -240,13 +230,34 @@ const chargeSets = ref([])                                   //充电设置
 const popHight = ref(44)                                     //充电页面顶部高度 44
 
 
+
+/* 接收 infocomponent 子组件参数的公共方法: changeData 中的 key 键 */
+const KEY = {
+  SET_VOLTAGE: 'setVoltage',
+  SET_CURRENT: 'setCurrent',
+  REFRESH: 'refresh',
+  REMOTE_CON: 'remoteCon',
+  PROGRAM_CONTROL: 'programControl',        //E2 上一个、暂停、下一个控制
+  REAL_CHANGE: 'realChange',
+  UPDATE_BOOL: 'updateBool',        //E8 更新PDO数据 
+  SRC_TEST: 'srcTest',              //SRC模式远程连接设置参数
+  OUTPUT: 'output',
+  MODEL: 'model',
+  BATTERY_TYPE: 'batteryType',       //EE 电池类型
+};
+
+const MODEL = { INFO: 0, PROGRAMMABLE: 1, PDO: 2, CHARGE: 3 };
+
+// realChange 语义：1=电压实时, 2=电流实时, 3=都实时
+const REALTIME = { NONE: 0, VOLTAGE: 1, CURRENT: 2, BOTH: 3 };
+
 /********************************************* 
 * 生命周期
 ********************************************/
 
 
 onDeactivated(() => {
-    workState.value = new DP3005Resp();
+    workState.value = new DP3005Resp()
 })
 
 
@@ -296,14 +307,14 @@ onUnmounted(() => {
 
 
 
-/** 根据当前组件,查询一次初始数据 */
+/** infocomponent 工作状态模式发生变化,查询初始数据 */
 watch(() => activeIndex.value, (newVal) => {
     if (newVal == 0) {
         if (realTime.value) {
             clearInterval(realTime.value);
             realTime.value = null;
         }
-        console.log('当前组件是 info, 根据工作状态模式 ', workState.value.model, '查询初始数据')
+        console.log('当前组件是 info, 根据工作状态模式 ', workState.value.model, '查询对应的工作状态循环数据')
         if (workState.value.model == 1) {
             packUser = dpReq.ProgrammableREADCmd(programCurrentObj.value.index);
             if (window.nativeBridge != null) {
@@ -324,7 +335,6 @@ watch(() => activeIndex.value, (newVal) => {
             }
         } else {
             if (window.nativeBridge != null) {
-                console.log('监听 currentTab.value, sendPacketData', workState.value.model );
                 sendPacketData();
             }else{
                 sendPacketData();
@@ -349,7 +359,7 @@ watch(() => activeIndex.value, (newVal) => {
 });
 
 
-/* 更新组件 */
+/* 手动切换组件 */
 watch(activeIndex, (val) => {
     const item = buttons.value.find(b => b.id === val)
     if (!item) return
@@ -387,7 +397,7 @@ watch(activeIndex, (val) => {
 }, { immediate: true })
 
 
-/** 监听infocomponent 下的当前的工作页面,请求对应的工作状态循环数据 **/
+/** 当 infocomponent 工作模式发生改变,更改为对应的远程连接设置参数 **/
 watch(() => workState.value.model, async (newVal, oldVal) => {
     let remoteCon = connectSets.value.remoteCon;
     if (newVal == 0) {
@@ -462,41 +472,39 @@ watch(() => workState.value.model, async (newVal, oldVal) => {
     }
     connectSets.value.remoteCon = remoteCon;
     if (newVal != 3 && activeIndex.value == 0) {
-        syncSameProperties(connectSets.value, workState.value);
-        connectNewSets = JSON.parse(JSON.stringify(connectSets.value));
-        console.log('监听 workState.value.model, newVal != 3 ,currentTab.value == infoComponent');
-        console.log('此时 oldVal -> newVal', oldVal, newVal);
+        syncSameProperties(connectSets.value, workState.value)
+        console.log('监听 workState.value.model,' , oldVal, '-> ', newVal, '更改远程连接设置参数' )
+        connectNewSets = JSON.parse(JSON.stringify(connectSets.value))
     }
 });
 
 
 /** 弹窗显示充电错误 **/
-watch(() => workState.value.chargeError, (newVal) => {
-    console.log('监听 充电错误:', newVal)
-    if (newVal == 0) {
-        showModal.value = false;
-    } else {
-        showModal.value = true;
-        updateBool.value = 5;
-        alertInfo.value.message = "";
-        alertInfo.value.title = t(getByteType(workState.value.model == 3 ? 4 : 2, newVal, currentDeviceInfo.value.name));
-        setTimeout(() => {
-            if (showModal.value) {
-                showModal.value = false;
-            }
-        }, 3000);
-    }
-});
+// watch(() => workState.value.chargeError, (newVal) => {
+//     console.log('监听 充电错误:', newVal)
+//     if (newVal == 0) {
+//         showModal.value = false;
+//     } else {
+//         showModal.value = true;
+//         updateBool.value = 5;
+//         alertInfo.value.message = "";
+//         alertInfo.value.title = t(getByteType(workState.value.model == 3 ? 4 : 2, newVal, currentDeviceInfo.value.name));
+//         setTimeout(() => {
+//             if (showModal.value) {
+//                 showModal.value = false;
+//             }
+//         }, 3000);
+//     }
+// });
 
 
 onMounted(() => {
     // supportObj.value = verdictBrowser();  //注释掉,预防移动端页面被纯黑页面覆盖
 
-    console.log("进入 onMounted, 当前模式(true 走 window.nativeBridge 原生桥接,false 走前端 manager): ", isMobile.value);
+    console.log("进入 onMounted, 当前模式: ", isMobile.value, '(true 走 window.nativeBridge 原生桥接,false 走前端 manager)');
     if (!isMobile.value) {
-        console.log("浏览器模式判断是否支持 hid、ble")
+        // console.log("浏览器模式,判断是否支持 hid、ble")
         supportObj.value = verdictBrowser()
-        //console.log(supportObj.value, alertInfo.value);
 
         if (!supportObj.value.hidBool && !supportObj.value.bleBool) {
             showModal.value = true
@@ -537,9 +545,62 @@ onMounted(() => {
     syncSameProperties(connectSets.value, workState.value);
     chargeSets.value = dpModel.chargeSettings;
     
-});
+})
+
+/* 设备实际页面组件 */
+const currentComponentProps = computed(() => {
+  switch (activeIndex.value ) {
+    case 0: //infoComponent
+      return {
+          isMobile: isMobile.value,
+          currentDeviceInfo: currentDeviceInfo.value,   //infoComponent 通过属性'name'区分设备是305还是3010
+          connectSets: connectSets.value,               //远程连接设置
+          workState: workState.value,                   //infoComponent 工作状态
+          onRefreshData: (params) => changeData(params),
+          // programCurrentList: programCurrentList.value,
+        };
+    case 1: //presetComponent
+        return {
+            // isMobile: isMobile.value,
+            // currentDeviceInfo: currentDeviceInfo.value,
+            // selectListBool: selectListBool.value,
+            // systemSets: systemSets.value,
+            // serverVersion: currentDeviceInfo.value.appVersion,
+            // onRefreshData: (params) => sendSystemData(params),
+            // onAcceptEvent: (bool) => settingSelect(bool)
+        };
+    case 2: //settingComponent
+        return {
+            // isMobile: isMobile.value,
+            // currentDeviceInfo: currentDeviceInfo.value,
+            // pdoCurrentIndex: pdoObj.value.pdoCurrentIndex,
+            // indexNavMobile: indexNav.value,
+            // changeBool: changeBool.value,
+            // programList: programList.value,
+            // bool: delBool.value,
+            // programItemList: programItemList.value,
+            // usbList: usbList.value,
+            // onRefreshData: (params) => handleListEvent(params),
+            // onSendData: (params) => sendProgramItem(params)
+        };  
+    default:
+        return {};
+  }
+})
+
+/* 手机端模式, 显示设备的电量 */
+const getPercentage = computed(() => {
+    return parseInt(workState.value.percentage * 14) / 100;
+})
 
 
+/* 设备实际页面 tab button 被选中宽度 0.6，其余平分剩下的 0.4 */
+const otherFlex = computed(() => {
+  const n = buttons.value.length
+  return n > 1 ? 0.4 / (n - 1) : 1
+})
+
+/* 设备实际页面 tab button 标题 */
 const getCurrentTabTitle = computed(() => {
     if (activeIndex.value == 0) {
         if (workState.value.model == 0) {
@@ -556,219 +617,211 @@ const getCurrentTabTitle = computed(() => {
     } else if (activeIndex.value == 2) {
         return 'editPreset';
     }
-});
-
-const currentComponentProps = computed(() => {
-  console.log('子组件', activeIndex.value, '绑定数据')
-  switch (activeIndex.value ) {
-    case 0: //infoComponent
-      return {
-          isMobile: isMobile.value,
-        //   currentDeviceInfo: currentDeviceInfo.value,
-        //   connectSets: connectSets.value,
-          workState: workState.value,
-        //   programCurrentList: programCurrentList.value,
-          // onRefreshData: (params) => changeData(params)
-        };
-    // case 2:
-    //   return {
-    //     // pdoObj: pdoObj.value,
-    //     // srcInfoList: srcInfoList.value,
-    //   };
-    // case 3: //Charger
-    //     return {
-    //       // popHight: popHight.value,
-    //       // chargeSets: chargeSets.value,
-    //     };
-    case 1: //presetComponent
-        return {
-
-        };
-    case 2: //settingComponent
-        return {
-
-        };       
-    default:
-        return {};
-  }
 })
 
-const getPercentage = computed(() => {
-    return parseInt(workState.value.percentage * 14) / 100;
-})
-const currentLang = computed(() => {return locale.value })
+
+/* 设备绑定页面状态栏显示的 logo 图像  */
 const getDeviceLogo = computed(() => {
-    console.log("isConnected.value=", isConnected.value,"当前设备名称: ", currentDeviceInfo.value.name)
+    console.log("isConnected: ", isConnected.value,",当前设备名称: ", currentDeviceInfo.value.name)
     return isConnected.value && currentDeviceInfo.value.name != '' ? `${currentDeviceInfo.value.name}.svg` : 'MP305.svg';
 })
 
-/* 305 页面 tab button 被选中宽度 0.6，其余平分剩下的 0.4 */
-const otherFlex = computed(() => {
-  const n = buttons.value.length
-  return n > 1 ? 0.4 / (n - 1) : 1
-})
+/* 设备绑定页面状态栏显示的语言  */
+const currentLang = computed(() => {return locale.value })
 
 /********************************************* 
 * function
 ********************************************/
 
 
+/** 根据 key 修改 connectSets / connectNewSets，返回是否需要走 C8 */
+const applyFieldChange = (key, value) => {
+  const s = connectSets.value;
+  const model = workState.value.model;
+
+  switch (key) {
+    case KEY.SET_VOLTAGE:
+      s.setVoltage = value * 100;
+      return true;
+
+    case KEY.SET_CURRENT:
+      s.setCurrent = Math.round(parseFloat(value) * 1000);
+      return true;
+
+    case KEY.REFRESH:
+      s.refresh = 1;
+      return true;
+
+    case KEY.REMOTE_CON:
+      connectNewSets.remoteCon =
+        (connectNewSets.remoteCon === 1 || connectNewSets.remoteCon === 2) ? 0 : 2;
+        console.log('KEY.REMOTE_CON, ', connectNewSets.remoteCon)
+      return true;
+
+    case KEY.PROGRAM_CONTROL:
+    case KEY.REAL_CHANGE:
+      s[key] = value;
+      return true;
+
+    case KEY.UPDATE_BOOL:
+    case KEY.SRC_TEST: {
+      // 原 filter 副作用改成 reduce，语义更清晰
+      s.pdoIndex = srcInfoList.value.reduce(
+        (acc, item, i) => acc | ((item.type ? 1 : 0) << i),
+        0
+      );
+      s.updateBool = key === KEY.UPDATE_BOOL ? 1 : 0;
+      return true;
+    }
+
+    case KEY.OUTPUT:
+      if (model === MODEL.PROGRAMMABLE || model === MODEL.PDO) {
+        s.output = s.output === 0 ? 1 : 0;
+        if (model === MODEL.PROGRAMMABLE) s.programControl = 0;
+        else s.updateBool = 0;
+        return true;
+      }
+      break; // 其他 model 落到默认 toggle
+
+    case KEY.BATTERY_TYPE: {
+      // model 3 专属；model 3 下其他 key 走普通赋值
+      s.batteryType = value.type;
+      s.capacityVoltage = value.type !== 5 ? value.voltage * 1000 : value.voltage;
+      s.cells = value.type === 5 ? 0 : findCellsOption();
+      return true;
+    }
+
+    case KEY.MODEL:
+      s.model = value;
+      return true;
+
+    default:
+      break;
+  }
+
+  // model 3 下非 output 的普通字段
+  if (model === MODEL.CHARGE && key !== KEY.OUTPUT) {
+    s[key] = value;
+    return true;
+  }
+
+  // 兜底 toggle
+  s[key] = s[key] === 0 ? 1 : 0;
+  return true;
+};
+
+/** 从 chargeSets 里按语义找 cells 选项，替代硬编码 [2] */
+const findCellsOption = () => {
+  const opt = chargeSets.value.find(o => o.key === 'cells' || o.name === 'cells');
+  return opt ? opt.optionValue : 0;
+};
+
+/** 构造命令包 */
+const buildCmd = (key) => {
+  const model = workState.value.model;
+  const payload = key === KEY.REMOTE_CON ? connectNewSets : connectSets.value;
+  switch (model) {
+    case MODEL.INFO:         return dpReq.connectCmd(payload);
+    case MODEL.PROGRAMMABLE: return dpReq.ProgrammableConnectCmd(payload);
+    case MODEL.PDO:          return dpReq.pdoConnectCmd(payload);
+    case MODEL.CHARGE:       return dpReq.chargeConnectCmd(payload);
+    default:                 return null;
+  }
+};
+/** 发送 + 等待抽成工具 */
+const sendAndWait = async (pack, targetCode, timeout = 30000) => {
+  if (window.nativeBridge != null) {
+    const base64 = btoa(String.fromCharCode.apply(null, pack));
+    await window.nativeBridge.sendBleData(base64, 'AF01');
+  } else {
+    await manager.sendData(pack);
+  }
+  return waitForSpecificResponse(targetCode, timeout);
+};
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+
+/* 接收子组件 currentComponentProps 传递的参数 params */
 const changeData = async (params) => {
-    isProcessingC8 = true;
-    let isConnectSuccess = false;
-    const targetCode = codeMap[workState.value.model] ?? null;
+    const targetCode = codeMap[workState.value.model] ?? null
+    const { key, value } = params
+    // 中断上一次 C2
     if (abortController) {
         abortController.abort();
         abortController = null;
         reqSendBool = false;
     }
-    const { key, value } = params;
+    // 进入时立刻快照，用于失败回滚
+    const snapshot = JSON.parse(JSON.stringify(connectSets.value));
+    isProcessingC8 = true;
+    isProcessingCommand.value = true;   // 统一上锁
+    let success = false
+
     try {
+        applyFieldChange(key, value)
         
-        if (key == "setVoltage") {
-            connectSets.value[key] = value * 100;
-            console.log('得到子组件数值, setVoltage 即将发送命令 c8: ', value * 100)
-            isProcessingCommand.value = true  // 开始前锁住
-        } else if (key == "setCurrent") {
-            // connectSets.value[key] = value * 1000;
-
-            const rawValue = parseFloat(value); // 确保是数字
-            const intValue = Math.round(rawValue * 1000); // 四舍五入到整数
-            connectSets.value[key] = intValue
-            console.log('得到子组件数值, setCurrent 即将发送命令 c8: ', intValue)
-            
-            isProcessingCommand.value = true  // 开始前锁住
-
-        } else if (key == "refresh") {
-            connectSets.value[key] = 1;
-        } else if (key == "remoteCon") {
-            connectNewSets[key] = (connectNewSets[key] == 1 || connectNewSets[key] == 2) ? 0 : 2;
-        } else if (key == "programControl" || key == "realChange") {
-            connectSets.value[key] = value;
-        } else if (key == "updateBool" || key == "srcTest") {
-            let pdoIndex = 0;
-            srcInfoList.value.filter((item, i) => {
-                pdoIndex |= ((item.type ? 1 : 0) << i);
-            });
-            connectSets.value["pdoIndex"] = pdoIndex;
-            connectSets.value["updateBool"] = key == "updateBool" ? 1 : 0;
-        } else if (key == "output" && (workState.value.model == 1 || workState.value.model == 2)) {
-            connectSets.value[key] = connectSets.value[key] == 0 ? 1 : 0;
-            if (workState.value.model == 1) {
-                connectSets.value['programControl'] = 0;
-            } else {
-                connectSets.value['updateBool'] = 0;
-            }
-        } else if (workState.value.model == 3 && key != "output") {
-            if (key == "batteryType") {
-                connectSets.value[key] = value.type;
-                connectSets.value["capacityVoltage"] = value.type != 5 ? value.voltage * 1000 : value.voltage;
-                if (value.type == 5) {
-                    connectSets.value["cells"] = 0;
-                } else {
-                    connectSets.value["cells"] = chargeSets.value[2].optionValue;
-                }
-            } else {
-                connectSets.value[key] = value;
-            }
-        } else if (key == "model") {
-            connectSets.value[key] = value;
-        } else {
-            connectSets.value[key] = connectSets.value[key] == 0 ? 1 : 0;
+        // remoteCon 标志
+        if (key !== KEY.REMOTE_CON && key !== KEY.MODEL) {
+            connectSets.value.remoteCon = 1;
+            connectNewSets.remoteCon = 1;
+        } else if (key === KEY.MODEL) {
+            const rc = connectSets.value.remoteCon === 0 ? 0 : 1;
+            connectSets.value.remoteCon = rc;
+            connectNewSets.remoteCon = rc;
         }
 
-        if (key != "remoteCon" && key != "model") {
-            connectSets.value['remoteCon'] = 1;
-            connectNewSets['remoteCon'] = 1;
-        } else if (key == "model") {
-            connectSets.value['remoteCon'] = connectSets.value['remoteCon'] == 0 ? 0 : 1;
-            connectNewSets['remoteCon'] = connectSets.value['remoteCon'] == 0 ? 0 : 1;
-        } else if (key != "refresh" && workState.value.model == 0) {
-            connectSets.value['refresh'] = 0;
-        }
+        const pack = buildCmd(key);
+        if (!pack) throw new Error(`未知 model: ${workState.value.model}`);
 
-        if (workState.value.model == 0) {
-            packUser = dpReq.connectCmd(key == "remoteCon" ? connectNewSets : connectSets.value);
-        } else if (workState.value.model == 1) {
-            packUser = dpReq.ProgrammableConnectCmd(key == "remoteCon" ? connectNewSets : connectSets.value);
-        } else if (workState.value.model == 2) {
-            packUser = dpReq.pdoConnectCmd(key == "remoteCon" ? connectNewSets : connectSets.value);
-        } else if (workState.value.model == 3) {
-            packUser = dpReq.chargeConnectCmd(key == "remoteCon" ? connectNewSets : connectSets.value);
-        }
-        let sendPackUser = packUser;
-
-        if (workState.value.model == 1 || workState.value == 2 && childPacket) {
-            await new Promise(resolve => setTimeout(resolve, 200));
+        // 保留原延迟逻辑
+        if ((workState.value.model === MODEL.PROGRAMMABLE
+            || workState.value.model === MODEL.PDO) && childPacket) {
+            await sleep(200);
         }
 
         reqSendBool = true;
-        await new Promise(resolve => setTimeout(resolve, 200));
-        // await manager.sendData(sendPackUser);
-        if (window.nativeBridge != null){
-            var base64 = btoa(String.fromCharCode.apply(null, sendPackUser));
-            await window.nativeBridge.sendBleData(base64, "AF01");
-            // await sendCommand(connectSets.value[key], sendPackUser)
-        }else{
-            await manager.sendData(sendPackUser);
-        }
-        
-
-        isConnectSuccess = await waitForSpecificResponse(targetCode, 30000);
-        if (!isConnectSuccess) {
-            reqSendBool = false;
-            packUser = null;
-            if (key == "remoteCon") {
-                connectNewSets = JSON.parse(JSON.stringify(connectSets.value));
-            } else {
-                connectSets.value = JSON.parse(JSON.stringify(connectNewSets));
-            }
+        await sleep(200);
+        success = await sendAndWait(pack, targetCode);
+        if (!success) {
+            // 回滚到进入前快照（比 connectNewSets 更可靠）
+            connectSets.value = snapshot;
         } else {
-            if (key == "model" && currentTab.value != 'infoComponent') {
-                currentTab.value = 'infoComponent';
+            if (key === KEY.MODEL && activeIndex.value !== 0) {
+                activeIndex.value = 0;
                 workState.value.model = value;
             }
         }
     } catch (e) {
         console.log("C8发送失败:", e);
+        connectSets.value = snapshot; 
     } finally {
         isProcessingC8 = false;
         reqSendBool = false;
         packUser = null;
         abortController = null;
+        isProcessingCommand.value = false;
         if(rollerTimer.value != null){
             clearTimeout(rollerTimer.value)
             rollerTimer.value = null
         }
-        // if(bleBool.value){
-            if((key == "setVoltage" && (connectSets.value['realChange'] == 1 || connectSets.value['realChange'] == 3) ) 
-                || (key == "setCurrent" && (connectSets.value['realChange'] == 2 || connectSets.value['realChange'] == 3) ) ){  
+        // 实时模式：延迟 500ms 再刷新；非实时：立即刷新
+        const realChange = connectSets.value.realChange;
+        const isRealtime =
+        (key === KEY.SET_VOLTAGE && (realChange === REALTIME.VOLTAGE || realChange === REALTIME.BOTH)) ||
+        (key === KEY.SET_CURRENT && (realChange === REALTIME.CURRENT || realChange === REALTIME.BOTH));
 
-                    console.log('实时响应完成, c8 ', connectSets.value['setCurrent'], workState.value.setCurrent, Date.now())
-                    isProcessingCommand.value = false // 完成后解锁
-
-                    rollerTimer.value = setTimeout(() => {
-                        if (window.nativeBridge != null) {
-                            console.log('监听 changedata, 设定电压或设定电流,[实时更改],移动端模式, 跳过 sendPacketData');
-                        }else{
-                            sendPacketData();
-                        }
-                        // sendPacketData();
-                        rollerTimer.value = null
-                    },500)
-                }else{
-                    // sendPacketData();
-                    if (window.nativeBridge != null) {
-                        console.log('监听 changedata,设定电压或设定电流,[非实时更改],移动端模式, 跳过 sendPacketData');
-                    }else{
-                        sendPacketData();
-                    }
+        if (isRealtime) {
+            rollerTimer.value = setTimeout(() => {
+                if (window.nativeBridge == null)  {
+                     console.log('infocomponent [实时更改], 根据工作状态模式 ', workState.value.model, '查询对应的工作状态循环数据')
+                    sendPacketData()
                 }
-        // }else{
-        //     // 恢复C2发送
-        //     sendPacketData();
-        // }
-        // sendPacketData();
+                rollerTimer.value = null;
+            }, 500);
+        } else if (window.nativeBridge == null) {
+            console.log('infocomponent [非实时更改], 根据工作状态模式 ', workState.value.model, '查询对应的工作状态循环数据')
+            sendPacketData();
+        }
     }
 }
 
@@ -792,7 +845,7 @@ const sendProgramItem = async (params) => {
             await manager.sendData(packUser);
         }
     }
-};
+}
 
 const initChargeOptionValue = (result, type) => {
     let battery = dpModel.chemistryArray[result.batteryType];
@@ -814,7 +867,7 @@ const initChargeOptionValue = (result, type) => {
         chargeSets.value[4].data[2].value = `${parseFloat(result.prevEnergy / 1000).toFixed(2)}  Wh`;
         chargeSets.value[4].data[3].value = `${GlobalFunction.secondsToHoursMinutesSeconds(result.prevWorkingTime, 2)}`;
     }
-};
+}
 
 const sendSystemData = async (params) => {
     const { key, value } = params;
@@ -844,24 +897,10 @@ const sendSystemData = async (params) => {
             await manager.sendData(packUser);
         }
     }
-};
+}
 
-const changeSide = async (model) => {
-    if (realTime.value) {
-        clearInterval(realTime.value);
-        realTime.value = null;
-    }
-    if (activeIndex.value != 0) {
-        sideModel.value = model;
-        await new Promise(resolve => setTimeout(resolve, 300));
-    } else {
-        sideModel.value = -1;
-    }
-    await new Promise(resolve => setTimeout(resolve, 200));
-    changeData({ key: 'model', value: model });
-    showModelOmit.value = false;
-};
 
+/* infocomponent 组件下,根据工作模式 workState.value.model 查询对应的工作状态循环数据 */
 const sendPacketData = async () => {
     if (currentDeviceInfo.value.deviceState == BleConnection.Ota) {
         return;
@@ -877,7 +916,7 @@ const sendPacketData = async () => {
     }
     abortController = new AbortController();
     const { signal } = abortController;
-    console.log('发送包数据: ', reqSendBool,packUser,ota.value,activeIndex.value)
+
     if (!reqSendBool && packUser === null && !ota.value && activeIndex.value === 0) {
         try {
             await new Promise((resolve, reject) => {
@@ -886,15 +925,15 @@ const sendPacketData = async () => {
                 signal.addEventListener('abort', () => clearTimeout(timer));
             });
             reqSendBool = true;
-            console.log('查询工作状态, model: ', workState.value.model)
             if (workState.value.model == 0) {
                 if (window.nativeBridge != null) {
-                    await window.nativeBridge.removeAllByteArrayCycleData();
-                    console.log('关闭前面的循环协议,发送 c2');
-                    var base64 = btoa(String.fromCharCode.apply(null, dpReq.INFO_DATA));
-                    await window.nativeBridge.setByteArrayCycleData(base64);
+                    await window.nativeBridge.removeAllByteArrayCycleData()
+                    console.log('关闭前面的循环协议,发送 c2')
+                    var base64 = btoa(String.fromCharCode.apply(null, dpReq.INFO_DATA))
+                    await window.nativeBridge.setByteArrayCycleData(base64)
                 }else{
-                    await manager.sendData(dpReq.INFO_DATA);  
+                    // console.count('infocomponent 组件下, 查询 c2 INFO_DATA')
+                    await manager.sendData(dpReq.INFO_DATA); 
                 }
             } else if (workState.value.model == 1 || workState.value.model == 2) {
                 if (window.nativeBridge != null) {
@@ -903,6 +942,7 @@ const sendPacketData = async () => {
                     var base64 = btoa(String.fromCharCode.apply(null, dpReq.ProgrammableInfo_DATA))
                     await window.nativeBridge.setByteArrayCycleData(base64)
                 }else{
+                    // console.count('infocomponent 组件下, 查询 DE ProgrammableInfo_DATA / PDOInfo')
                     await manager.sendData(dpReq.ProgrammableInfo_DATA);  
                 }
             } else if (workState.value.model == 3) {
@@ -912,6 +952,7 @@ const sendPacketData = async () => {
                     var base64 = btoa(String.fromCharCode.apply(null, dpReq.ChargeInfo_DATA))
                     await window.nativeBridge.setByteArrayCycleData(base64)
                 }else{
+                    // console.log('infocomponent 组件下, 查询 EC ChargeInfo_DATA')
                     await manager.sendData(dpReq.ChargeInfo_DATA);  
                 }
             }
@@ -924,43 +965,62 @@ const sendPacketData = async () => {
             }
         }
     }
-};
+}
 
-//同步属性
+
+/** 逐个对比 source、target 两边共有的字段,值不一样就把 source 的值赋给 target */
 const syncSameProperties = (target, source) => {
-    const sourceProps = Object.keys(source);
+    /** 取出 source 的自身可枚举属性名数组 */
+    const sourceProps = Object.keys(source)
     sourceProps.forEach(prop => {
         if (target.hasOwnProperty(prop)) {
-            const targetValue = target[prop];
-            const sourceValue = source[prop];
+            const targetValue = target[prop]
+            const sourceValue = source[prop]
             if (JSON.stringify(targetValue) !== JSON.stringify(sourceValue)) {
-                target[prop] = sourceValue;
+                /** 共享引用 */
+                target[prop] = sourceValue
             }
         }
-    });
-};
+    })
+}
 
-//等待 targetCode 回调
+
+/** 带超时的手动可控 Promise
+ * 创建一个 Promise，等待 targetCode 命令码响应,最多等 timer 毫秒；
+ * 期间如果外部调用了 responseResolver(true)（或调用了 resolve），就算成功；
+ * 等到超时还没人 resolve，就自动 resolve(false) */
 const waitForSpecificResponse = (targetCode, timer = 6000) => {
-    isResponseReceived = false;
-    responseResolver = null;
+    isResponseReceived = false
+    responseResolver = null
 
     return new Promise((resolve) => {
         if (listTimer) {
-            clearTimeout(listTimer);
+            clearTimeout(listTimer)
         }
-        responseResolver = resolve;
+        /* 把 resolve 存到全局，外部收到目标响应时就能通过 responseResolver(true) 提前结束等待 */
+        responseResolver = resolve
+        /* 超时定时器：timer 毫秒后如果还没收到响应（isResponseReceived 仍为 false），打印超时日志，resolve(false) 结束 Promise */
         listTimer = setTimeout(() => {
             if (!isResponseReceived) {
-                console.log(`${targetCode.toString(16).toUpperCase()} response timeout`);
-                resolve(false);
+                console.log(`${targetCode.toString(16).toUpperCase()} response timeout`)
+                resolve(false)
             }
-        }, timer);
-    });
+        }, timer)
+    })
 };
 
+
+/** 加载弹窗 */
+// const loadingModal = (title, bool) => {
+//     alertInfo.value.title = title;
+//     alertInfo.value.message = "";
+//     updateBool.value = 5;
+//     showModal.value = bool;
+// }
+
+/** 点击弹窗确认按钮 */
 const handleConfirm = async (bool) => {
-    console.log('点击弹窗确认按钮,收到子组件传递的参数', bool, 'connectBool: ', connectBool.value)
+    console.log('点击弹窗确认按钮,收到子组件传递的参数:', bool)
     if (!bool) {
         if (updateBool.value == 4) {
             await manager.sendInfoBind();
@@ -981,6 +1041,7 @@ const handleConfirm = async (bool) => {
         }
     } else {
         if (connectBool.value) {
+            console.log('正在进行scan-component的设备绑定事件')
             if (alertInfo.value.title == 'restoreDialog') {
                 if (realTime.value) {
                     clearInterval(realTime.value);
@@ -990,22 +1051,14 @@ const handleConfirm = async (bool) => {
             updateBool.value = 2;
             currentDeviceInfo.value.deviceState = BleConnection.Ota;
             upOta.downloadFirmware(upOta.matchedFirmware.firmwareUrl);
-        } else {
-        }
+        } 
     }
 }
 
-/** 加载弹窗 */
-const loadingModal = (title, bool) => {
-    alertInfo.value.title = title;
-    alertInfo.value.message = "";
-    updateBool.value = 5;
-    showModal.value = bool;
-};
 
-/** 关闭弹窗 */
+/** 点击弹窗关闭按钮 */
 const closeModal = async () => {
-    console.log('点击弹窗关闭按钮, 当前设备状态: ', currentDeviceInfo.value.deviceState, 'updateBool: ', updateBool.value)
+    // console.log('点击弹窗关闭按钮, 当前设备状态: ', currentDeviceInfo.value.deviceState, ',updateBool: ', updateBool.value)
     if (currentDeviceInfo.value.deviceState == BleConnection.Connecting) {
         return;
     } else if (currentDeviceInfo.value.deviceState == BleConnection.Connect) {
@@ -1028,7 +1081,7 @@ const closeModal = async () => {
     }
 }
 
-
+/** 鼠标点击容器时 */
 const handleMouseEnter = () => {
   isMouseInContainer.value = true;
 }
@@ -1048,6 +1101,7 @@ const handleMouseLeave = () => {
 function getFlex(id) {
   return activeIndex.value === id ? 0.6 : otherFlex.value
 }
+
 /* 305 页面 键盘切换 tab button 事件 */
 const moveTab = (dir) => {
     const idx = buttons.value.findIndex(b => b.id === activeIndex.value)
@@ -1072,32 +1126,32 @@ const handleOverBytes = (code, values) => {
 }
 
 
-const handleChargeTop = (params) => {
-    const { top, isMobile: isMobileParam } = params;
-    if (popHight.value != top) {
-        popHight.value = top;
-    }
-    if (isMobile.value != isMobileParam) {
-        isMobile.value = isMobileParam;
-    }
-}
+// const handleChargeTop = (params) => {
+//     const { top, isMobile: isMobileParam } = params;
+//     if (popHight.value != top) {
+//         popHight.value = top;
+//     }
+//     if (isMobile.value != isMobileParam) {
+//         isMobile.value = isMobileParam;
+//     }
+// }
 
-const goManual = () => {
-    showModelOmit.value = false;
-    window.open('https://isdt.co/down/pdf/MP305.pdf', '_blank');
-}
+// const goManual = () => {
+//     showModelOmit.value = false;
+//     window.open('https://isdt.co/down/pdf/MP305.pdf', '_blank');
+// }
 
-const settingSelect = (bool) => {
-    //接收 setComponent 参数 bool,若为 true, 图标显示由 showModelOmit 控制, 若为false, 图标显示“返回”
-    selectListBool.value = bool;
-}
+// const settingSelect = (bool) => {
+//     //接收 setComponent 参数 bool,若为 true, 图标显示由 showModelOmit 控制, 若为false, 图标显示“返回”
+//     selectListBool.value = bool;
+// }
 
 
 const handleHardwareInfo = (values) => {
-
+    console.log('收到 e1 回调, bleBool: ', bleBool.value);
     if (bleBool.value) {
-        console.log("蓝牙无线通信, isConnected 赋值为 true")
-        isConnected.value = true;
+        // console.log("前端蓝牙通信模式, isConnected 赋值为 true, 设备页面由 template 控制自动显示")
+        isConnected.value = true
     }
     if (bleBool.value && updateBool.value == 4) {
         showModal.value = false;
@@ -1150,16 +1204,15 @@ const handleHardwareInfo = (values) => {
     }
 
     //更新充电页面的电流范围
-    // dpModel.updateMaxChargeSettingCurrent(currentDeviceInfo.value.name == 'MP3010B' ? 10.0 : 5.0)
+    dpModel.updateMaxChargeSettingCurrent(currentDeviceInfo.value.name == 'MP3010B' ? 10.0 : 5.0)
 
-    console.log('收到 e1, 发送c4 ', bleBool.value, currentDeviceInfo.value.name);
-    // if (window.nativeBridge != null) {
-    //     var base64 = btoa(String.fromCharCode.apply(null, dpReq.SEARCH_DATA))
-    //     window.nativeBridge.setByteArrayOnlyOnceData(base64)
-        
-    // }else{
-    //     manager.sendData(dpReq.SEARCH_DATA);
-    // }
+
+    if (window.nativeBridge != null) {
+        var base64 = btoa(String.fromCharCode.apply(null, dpReq.SEARCH_DATA))
+        window.nativeBridge.setByteArrayOnlyOnceData(base64)
+    }else{
+        manager.sendData(dpReq.SEARCH_DATA);
+    }
 }
 
 const handleDPState = (values, indexRef) => {
@@ -1170,12 +1223,12 @@ const handleDPState = (values, indexRef) => {
     systemSets.value = c5data.stateInfo;
     systemNewSets = systemSets.value;
     if (activeIndex.value == 0) {
-        console.log('activeIndex: ',activeIndex.value)
         if (window.nativeBridge != null) {
             console.log('c5 得到 ble data, 发送 c2 ', indexRef);
             var base64 = btoa(String.fromCharCode.apply(null, dpReq.INFO_DATA));
             window.nativeBridge.setByteArrayCycleData(base64);
         }else{
+            console.log('c5 回调, 查询 c2')
             manager.sendData(dpReq.INFO_DATA);  
         }
     }
@@ -1188,14 +1241,13 @@ const handleDP3005State = (values, indexRef) => {
     workState.value = resp;
     reqSendBool = false;
     if (packUser == null) {
-        console.log("C3: ",workState.value.setVoltage, connectSets.value.setVoltage);
+        syncSameProperties(connectSets.value, workState.value)
+        connectNewSets = JSON.parse(JSON.stringify(connectSets.value))
 
-        syncSameProperties(connectSets.value, workState.value);
-
-        connectNewSets = JSON.parse(JSON.stringify(connectSets.value));
         if (window.nativeBridge != null) {
             // console.log('c3 得到 ble data: ');
         }else{
+            // console.count('c3 回调, infocomponent 组件下,根据工作模式 workState.model 查询对应的工作状态循环数据')
             sendPacketData();  
         }
     }
@@ -1247,10 +1299,11 @@ const handleD1 = (values, indexRef) => {
         pdoObj.value.pdoTitle = pdoResp.pdoName;
         pdoObj.value.pdoPower = pdoResp.pdoPower;
         packUser = null;
-        // sendPacketData();
+
         if (window.nativeBridge != null) {
             console.log('d1 收到');
         }else{
+            console.count('d1 回调, 恢复查询 DE Info_DATA')
             sendPacketData();
         }
     } else { 
@@ -1357,11 +1410,11 @@ const handleD9 = (values, indexRef) => {
         totalPacket = [];
         if (activeIndex.value == 0) {
             programCurrentList.value = [...readResp.ProgrammableDatas];
-            packUser = null;
-            // sendPacketData();
+            packUser = null
             if (window.nativeBridge != null) {
                 console.log('d9 收到');
             }else{
+                console.count('d9 回调, 恢复查询 DE Info_DATA')
                 sendPacketData();
             }
         } else {
@@ -1402,7 +1455,6 @@ const handleDD = (values,addressId) => {
     }
     if (activeIndex.value == 0) {
         packUser = dpReq.ProgrammableREADCmd(programCurrentObj.value.index);
-        // manager.sendData(packUser);
         if (window.nativeBridge != null) {
             console.log('查询 d8 ', packUser);
             var base64 = btoa(String.fromCharCode.apply(null, packUser));
@@ -1427,10 +1479,10 @@ const handleDF = (values, indexRef) => {
         totalPacket = [];
         if (packUser == null) {
             connectNewSets = JSON.parse(JSON.stringify(connectSets.value));
-            // sendPacketData();
             if (window.nativeBridge != null) {
                 //console.log('df 得到 ble data: ', indexRef, programResp);
             }else{
+                // console.count('df 回调, infocomponent 组件下,根据工作模式 workState.model 查询对应的工作状态循环数据')
                 sendPacketData();  
             }
         }
@@ -1483,21 +1535,6 @@ const handleE5 = (values,addressId) => {
     }
 }
 
-const handleE7 = (values) => {
-    let pdoMainResp = new PDOMainResp(indexRef);
-    pdoMainResp.parse(values);
-    workState.value = pdoMainResp;
-    syncSameProperties(connectSets.value, workState.value);
-    if (packUser == null) {
-        connectNewSets = JSON.parse(JSON.stringify(connectSets.value));
-        // sendPacketData();
-        if (window.nativeBridge != null) {
-            console.log('0xE7 收到');
-        }else{
-            sendPacketData();
-        }
-    }
-}
 
 const handleE9 = (values,addressId) => {
     if (values[addressId + 1] == 0) {
@@ -1529,22 +1566,22 @@ const handleE9 = (values,addressId) => {
     packUser = null;
 }
 
-const handleEB = (values) => {
+const handleEB = (values, indexRef) => {
     let chargeSetResp = new ChargeInfoResp(indexRef);
     chargeSetResp.parse(values);
     syncSameProperties(connectSets.value, chargeSetResp);
     connectNewSets = JSON.parse(JSON.stringify(connectSets.value));
     initChargeOptionValue(chargeSetResp, 'success');
     packUser = null;
-    // sendPacketData();
     if (window.nativeBridge != null) {
         console.log('0xEb 收到');
     }else{
+        console.count('EB 回调, 恢复查询 EC Info_DATA')
         sendPacketData();
     }
 }
 
-const handleED = (values) => {
+const handleED = (values, indexRef) => {
     let chargeResp = new ChargeResp(indexRef);
     chargeResp.parse(values);
     let isWave = workState.value.isWave;
@@ -1555,10 +1592,10 @@ const handleED = (values) => {
     connectNewSets['model'] = workState.value['model'];
     workState.value.isWave = isWave;
     if (packUser == null) {
-        // sendPacketData();
         if (window.nativeBridge != null) {
             // console.log('ed 得到 ble data: ');
         }else{
+            // console.count('ED 回调, infocomponent 组件下,根据工作模式 workState.model 查询对应的工作状态循环数据')
             sendPacketData();  
         }
     }
@@ -1587,32 +1624,32 @@ const handleEF = (values,addressId) => {
     packUser = null;
 }
 
-const handleA3 = () => {
+const handleA3 = async () => {
+    console.log('收到A3 回调')
     isResponseReceived = true;
     if (responseResolver) {
         responseResolver(true);
     }
-    packUser = null;
+    packUser = null
 }
 
 
 const handle19 = (values, addressId) => {
-    console.log('19 回调(0x00:绑或连接成功  0xFF:绑定失败或拒绝连接    2:清除其他设备连接信息成功)')
-    bindBool.value = false;
+    console.log('收到19 回调:', values ,',其中(0x00:绑或连接成功  0xFF:绑定失败或拒绝连接    2:清除其他设备连接信息成功)')
     if (values[addressId + 1] == 0)
     {
         console.log('绑定或连接成功, 关闭‘等待设备绑定’弹窗')
-        showModal.value = false;
+        showModal.value = false
     }
 
     if (values[addressId + 1] == 255 && manager.mainManager.bindingArray != 0) {
         console.log('绑定失败或拒绝连接,重新绑定')
-        updateBool.value = 4;
+        updateBool.value = 4
         alertInfo.value = {
             title: "rebind",
             message: ""
         };
-        showModal.value = true;
+        showModal.value = true
     }
 }
 
@@ -1620,8 +1657,7 @@ const handledefault = (values, childPacket,addressId) => {
     console.log('values[addressId] ', childPacket, values[addressId]);
     console.log(`未知数据类型: ${values[4]?.toString(16)}`, "info");
     if (values[4]?.toString(16) == "d4") {
-        packUser = dpReq.Programmable_DATA;
-        // manager.sendData(packUser);
+        packUser = dpReq.Programmable_DATA
         if (window.nativeBridge != null) {
             console.log('未知数据类型中含d4, 查询 d4 ', packUser);
             var base64 = btoa(String.fromCharCode.apply(null, packUser));
@@ -1635,13 +1671,13 @@ const handledefault = (values, childPacket,addressId) => {
 
 /* 接收设备回调数据 */
 const displayReceivedData = (data) => {
-    const { reportId, data: datas, timestamp, delta, addressId } = data;
+    const { data: datas, addressId } = data;
     let values = [];
     let prevIsAA = false;
     if (bleBool.value) {
         values = datas;
     } else {
-        console.log('有线连接,  过滤连续的0xAA（只保留第一个）')
+        // console.log('有线连接,  过滤连续的0xAA（只保留第一个）')
         for (const value of datas) {
             const currentIsAA = value === 0xAA;
             if (!(currentIsAA && prevIsAA)) {
@@ -1653,39 +1689,37 @@ const displayReceivedData = (data) => {
         }
     }
     try {
-        
         if (values.length > (bleBool.value ? 1 : 4) || childPacket) {
             const indexRef = bleBool.value ? 2 : 5; //过滤连续的0xAA,实际数据索引
             const cmd = childPacket || values[addressId];
             
             switch (cmd) {
                 case 0xE1: handleHardwareInfo(values); break;
-                // case 0xC5: handleDPState(values, indexRef); break;
-                // case 0xC3: handleDP3005State(values, indexRef); break;
-                // case 0xC7: handleC7(values,addressId);break;
-                // case 0xC9: handleC9(values,addressId);break;
-                // case 0xD1: handleD1(values, indexRef); break;
-                // case 0xD3: handleD3(values,addressId);break;
-                // case 0xD5:
-                // case true && totalPacket[4] == 0xD5:
-                //             handleD5(values, indexRef);break;
-                // case 0xD7: handleD7(values,addressId);  break;
-                // case 0xD9:
-                // case true && totalPacket[4] == 0xD9:
-                //             handleD9(values, indexRef);break;
-                // case 0xDB: handleDB(values,addressId);break;
-                // case 0xDD: handleDD(values,addressId);break;
-                // case 0xDF:
-                // case true && totalPacket[4] == 0xDF:
-                //             handleDF(values, indexRef);break;
-                // case 0xE3: handleE3(values,addressId);break;
-                // case 0xE5: handleE5(values,addressId);break;  
-                // case 0xE7: handleE7(values);break;
-                // case 0xE9: handleE9(values,addressId);break; 
-                // case 0xEB: handleEB(values);break; 
-                // case 0xED: handleED(values);break;
-                // case 0xEF: handleEF(values,addressId);break; 
-                // case 0xA3: handleA3();break; 
+                case 0xC5: handleDPState(values, indexRef); break;
+                case 0xC3: handleDP3005State(values, indexRef); break;
+                case 0xC7: handleC7(values,addressId);break;
+                case 0xC9: handleC9(values,addressId);break;
+                case 0xD1: handleD1(values, indexRef); break;
+                case 0xD3: handleD3(values,addressId);break;
+                case 0xD5:
+                case true && totalPacket[4] == 0xD5:
+                            handleD5(values, indexRef);break;
+                case 0xD7: handleD7(values,addressId);  break;
+                case 0xD9:
+                case true && totalPacket[4] == 0xD9:
+                            handleD9(values, indexRef);break;
+                case 0xDB: handleDB(values,addressId);break;
+                case 0xDD: handleDD(values,addressId);break;
+                case 0xDF:
+                case true && totalPacket[4] == 0xDF:
+                            handleDF(values, indexRef);break;
+                case 0xE3: handleE3(values,addressId);break;
+                case 0xE5: handleE5(values,addressId);break;  
+                case 0xE9: handleE9(values,addressId);break; 
+                case 0xEB: handleEB(values,indexRef);break; 
+                case 0xED: handleED(values,indexRef);break;
+                case 0xEF: handleEF(values,addressId);break; 
+                case 0xA3: handleA3();break; 
                 case 0x19: handle19(values, addressId);break;
                 default: handledefault(values, childPacket,addressId); break; 
             }
@@ -1730,7 +1764,7 @@ const resetAll = () => {
     resetParams();
 };
 
-/** 发送跳转到boot状态的数据 */
+/** 升级响应,发送跳转到boot状态的数据 */
 const startSendOta = async () => {
     if (abortController) {
         abortController.abort();
@@ -1741,6 +1775,7 @@ const startSendOta = async () => {
 };
 
 
+/** 通信管理者的设置事件回调 */
 const initData = () => {
     const commonCallbacks = {
         onConnecting: (bool, error) => {
@@ -1765,42 +1800,39 @@ const initData = () => {
             if (deviceInfo.productName.indexOf("MP305B") != -1 || deviceInfo.productName.indexOf("MP305A") != -1 
                 || deviceInfo.productName.indexOf("MP3010B") != -1) {           
                     console.log('initdata() => connect:', deviceInfo.productName)    
-                // // 使用 composable 创建 OTA 上下文
-                // const context = createOtaContext(proxy, {
-                //     showModal,
-                //     alertInfo,
-                //     updateBool,
-                //     ota,
-                //     currentDeviceInfo,
-                //     parsedFirmware,
-                //     bleBool,
-                // }, {
-                //     updateProgressBar,
-                //     resetParams,
-                //     sendPacketData,
-                //     startSendOta
-                // });
-                
-                // otaManager = new OtaResp(context, bleBool.value);
-                // upOta = new UpdateOta(context);
-                // upOta.manager = manager;
-                // await upOta.loadFirmwareList(false, upOta.deviceClassify[0]);
-                currentDeviceInfo.value.deviceState = BleConnection.Connect;
+                // 使用 composable 创建 OTA 上下文
+                const context = createOtaContext(proxy, {
+                    showModal,
+                    alertInfo,
+                    updateBool,
+                    ota,
+                    currentDeviceInfo,
+                    parsedFirmware,
+                    bleBool,
+                }, {
+                    updateProgressBar,
+                    resetParams,
+                    sendPacketData,
+                    startSendOta
+                });
+            
+                // otaManager = new OtaResp(context, bleBool.value)
+                // upOta = new UpdateOta(context)
+                // upOta.manager = manager
+                // await upOta.loadFirmwareList(false, upOta.deviceClassify[0])
+                currentDeviceInfo.value.deviceState = BleConnection.Connect
                 if (!bleBool.value) {
-                    console.log("hid 通信, isConnected 赋值为 true")
+                    console.log("前端 hid 通信模式, isConnected 赋值为 true, 设备页面由 template 控制自动显示")
                     isConnected.value = true;
                 }
 
                 alertInfo.value = {
                     title: bleBool.value ? "bindTip" : "connectSuccess",
                     message: ""
-                };
-                if (!bindBool.value && bleBool.value) {
-                    bindBool.value = true;
                 }
                 if (!ota.value) {
                     setTimeout(() => {
-                        console.log('发送绑定命令, 无线连接显示绑定弹窗, 有线连接不显示绑定弹窗')
+                        console.log('发送绑定命令,', bleBool.value,'(无线连接显示绑定弹窗, 有线连接不显示绑定弹窗)')
                         showModal.value = bleBool.value
                         manager.sendInfoBind()
                     }, 1000);
@@ -1829,9 +1861,8 @@ const initData = () => {
                 activeIndex.value = 0
                 packUser = null
             } else {
-                resetProgressBar();
+                resetProgressBar()
             }
-            bindBool.value = false;
         },
         onDataReceived: (data) => {
             if (updateBool.value == 3) {
@@ -1839,7 +1870,7 @@ const initData = () => {
                 // const { reportId, data: values, timestamp, delta, addressId } = data;
                 // otaManager.otaParse(values, manager, addressId);
             } else {
-                console.log('initdata() => 收到 data: ', data)
+                // console.log('initdata() => 收到 data: ', data)
                 displayReceivedData(data);
             }
         },
@@ -1849,9 +1880,9 @@ const initData = () => {
                 message: ""
             };
         }
-    };
-    manager.setCallbacks(commonCallbacks);
-};
+    }
+    manager.setCallbacks(commonCallbacks)
+}
 
 
 /* scan-component 事件: 内部传参 bleBoolParam, true代表无线连接,false代表有线连接
@@ -1870,21 +1901,34 @@ const initConnect = async (bleBoolParam) => {
     } else {
         try {
             console.log('当前的通信连接方式是(true代表无线连接,false代表有线连接):', bleBoolParam)
-            dpReq.bleBool = bleBoolParam;       // 决定查询命令走哪套协议,true-蓝牙协议,false-hid协议
-            manager = new Manager(bleBoolParam);    //根据bleBoolParam 赋值当前是蓝牙通信管理者还是 hid 通信管理者
-            connectBool.value = true;
-            initData();
-            await manager.connect("0000MP30");
+            dpReq.bleBool = bleBoolParam       // 决定查询命令走哪套协议,true-蓝牙协议,false-hid协议
+            manager = new Manager(bleBoolParam)    //根据bleBoolParam 赋值当前是蓝牙通信管理者还是 hid 通信管理者
+            connectBool.value = true
+            initData()
+            await manager.connect("0000MP30")
         } catch (e) {
-            alert(e);
+            alert(e)
         }
     }
 }
 
-/* head-component 事件: 更换当前组件的翻译,会先执行 head-component 组件内部事件,再执行以下内容 */
+/* 设备绑定页面的 head-component 事件: 更换当前组件的翻译,会先执行 head-component 组件内部事件,再执行以下内容
+*  设备页面的 head-component 事件: 更换当前组件的翻译
+*/
 const handleLanguage = async (lang) => {
     if (isConnected.value) {
-        console.log("更换翻译, isConnected 此时为 true")
+        //更改前端翻译
+        locale.value = lang
+        isMouseInContainer.value = false
+
+        // 延迟关闭，避免快速移动鼠标时的闪烁
+        setTimeout(() => {
+            if (!isMouseInContainer.value) {
+                langActive.value = false;
+            }
+        }, 100);
+
+        //更改设备翻译
         try {
             isProcessingC8 = true;
             let isConnectSuccess = false;
@@ -1899,14 +1943,16 @@ const handleLanguage = async (lang) => {
             await new Promise(resolve => setTimeout(resolve, 200));
             await manager.sendData(sendPackUser);
             isConnectSuccess = await waitForSpecificResponse(0xA3, 2000);
+            console.log('等待 A3 回调:',isConnectSuccess)
         } catch (e) {
             console.log("setlang error", e);
         } finally {
-            isProcessingC8 = false;
-            reqSendBool = false;
-            packUser = null;
-            abortController = null;
-            sendPacketData();
+            isProcessingC8 = false
+            reqSendBool = false
+            packUser = null
+            abortController = null
+            console.count('A3 回调结束, 若在infocomponent 组件下,根据工作模式 workstatus.model 查询对应的工作状态循环数据')
+            sendPacketData()
         }
     }
 
@@ -1936,24 +1982,29 @@ const goBackWebLink = async () => {
         }
     }else{
         if (!isMobile.value && !connectBool.value || (manager == null)) {
-            console.log('返回主页')
+            console.log('返回主页, ', manager)
             router.push('/');
         } else {
-            console.log('断联后返回主页')
+            console.log('断联后返回主页, 语言: ', currentLang.value)
             manager.autoConnect = true;
             await manager.disconnect(false);
             resetAll();
             router.replace('/');
         }
     }
-};
+}
 
 /* 根据导航栏获取当前语言是什么 */
 const getLanguage = () => {
-    // console.log('跳转后 locale:', locale.value) 
-    let lang = (navigator.language || navigator.browserLanguage || navigator.userLanguage)//.toLowerCase()
-    // console.log('获取语言: ', lang)
-    proxy.$i18n.locale = lang
+    const savedLang = locale.value 
+    let systemlang = navigator.language || navigator.browserLanguage || navigator.userLanguage
+    if (savedLang != systemlang) {
+        console.log('用户显式选过的语言 locale:', savedLang) 
+        proxy.$i18n.locale = savedLang                 
+        return
+    }
+    console.log('获取系统默认语言 navigator.language: ', systemlang)
+    proxy.$i18n.locale = systemlang
     
 }
 
@@ -1965,14 +2016,15 @@ const init = async () => {
     // 这里一定是 script.js 加载完成后才会运行！
     // ==============================================
     if (window.nativeBridge) {
-        console.log("✅ 原生桥接模式, isConnected 赋值为 true")
-        isConnected.value = true;
+        console.log("✅ 原生桥接模式, isConnected 赋值为 true, 设备页面由 template 控制自动显示")
+        isConnected.value = true
     } else {
         console.log("🔍 浏览器模式")
+        isConnected.value = true
     }
-};
+}
 
-init();
+init()
 
 </script>
 
@@ -2161,6 +2213,11 @@ init();
   text-overflow: ellipsis;
   transition: flex-grow 0.25s ease, background-color 0.2s, color 0.2s;
 }
+
+/* 鼠标点击：去掉焦点边框 */
+.tab-btn:focus:not(:focus-visible) {
+  outline: none;
+}
 /* 只在键盘导航时显示，鼠标点击不显示,但焦点不等于“选中”
     鼠标点击确认焦点,左右方向键切换选中,按下 enter 键跳到焦点处 */
 .tab-btn:focus-visible {
@@ -2189,6 +2246,9 @@ init();
     flex: 8.7;              
     background-color: #f2f2f2;
     padding: 16px;
+    display: flex;             
+    flex-direction: column;
+    overflow: hidden;           /* 防止 body 自己溢出 */
 }
 
 
